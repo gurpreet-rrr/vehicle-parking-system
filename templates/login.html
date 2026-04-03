@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — SmartPark Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #080c14;
+            --surface:   #0d1321;
+            --surface2:  #111827;
+            --border:    rgba(255,255,255,0.07);
+            --cyan:      #00e5ff;
+            --cyan-dim:  rgba(0,229,255,0.10);
+            --cyan-glow: rgba(0,229,255,0.30);
+            --text:      #e8eaf0;
+            --muted:     #6b7280;
+            --danger:    #ff4d6d;
+            --green:     #00e676;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* ── LEFT PANEL ── */
+        .left-panel {
+            position: relative;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3rem;
+            overflow: hidden;
+        }
+
+        /* grid bg */
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        /* glow orb */
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            bottom: -100px; left: -100px;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(0,229,255,0.12), transparent 70%);
+            pointer-events: none;
+        }
+
+        .left-logo {
+            position: relative; z-index: 1;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--cyan);
+            text-decoration: none;
+        }
+
+        .left-logo span { color: var(--text); }
+
+        .left-content {
+            position: relative; z-index: 1;
+        }
+
+        .left-content h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+
+        .left-content h2 span { color: var(--cyan); }
+
+        .left-content p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            max-width: 360px;
+            margin-bottom: 2.5rem;
+        }
+
+        /* feature list */
+        .feature-list { display: flex; flex-direction: column; gap: 1rem; }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        .feature-item .dot {
+            width: 8px; height: 8px;
+            background: var(--cyan);
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 0 8px var(--cyan-glow);
+        }
+
+        /* stats row */
+        .stats-row {
+            position: relative; z-index: 1;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .mini-stat { }
+
+        .mini-stat .num {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--cyan);
+        }
+
+        .mini-stat .lbl {
+            font-size: 0.75rem;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+        }
+
+        /* ── RIGHT PANEL ── */
+        .right-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 2rem;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .login-box .top-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 1.5rem;
+        }
+
+        .login-box .top-tag::before {
+            content: '';
+            width: 20px; height: 1px;
+            background: var(--cyan);
+        }
+
+        .login-box h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-box .subtitle {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 2.5rem;
+        }
+
+        /* form */
+        .form-group {
+            margin-bottom: 1.3rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap .icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .form-group input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.9rem 1rem 0.9rem 2.8rem;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: rgba(0,229,255,0.5);
+            background: rgba(0,229,255,0.04);
+        }
+
+        .form-group input::placeholder { color: var(--muted); font-size: 0.9rem; }
+
+        /* error */
+        .error-msg {
+            background: rgba(255,77,109,0.1);
+            border: 1px solid rgba(255,77,109,0.3);
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+            color: var(--danger);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* submit */
+        .btn-submit {
+            width: 100%;
+            background: var(--cyan);
+            color: var(--bg);
+            border: none;
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 24px var(--cyan-glow);
+            margin-top: 0.5rem;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+            box-shadow: 0 0 40px var(--cyan-glow);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .register-link {
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        .register-link a {
+            color: var(--cyan);
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .register-link a:hover { opacity: 0.75; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            body { grid-template-columns: 1fr; }
+            .left-panel { display: none; }
+            .right-panel { padding: 2rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+        <a href="/" class="left-logo">SmartPark<span>Pro</span></a>
+
+        <div class="left-content">
+            <h2>Smart Parking<br>Starts <span>Here.</span></h2>
+            <p>Log in to access real-time parking occupancy data powered by YOLOv8 and CUDA-accelerated detection.</p>
+
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="dot"></div>
+                    Real-time vehicle detection with YOLOv8
+                </div>
+                <div class="feature-item">
+                    <div class="dot"></div>
+                    Live RED / GREEN slot occupancy display
+                </div>
+                <div class="feature-item">
+                    <div class="dot"></div>
+                    GPU-accelerated on NVIDIA CUDA
+                </div>
+                <div class="feature-item">
+                    <div class="dot"></div>
+                    Firebase sync for Android app
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="mini-stat">
+                <div class="num">98%</div>
+                <div class="lbl">Accuracy</div>
+            </div>
+            <div class="mini-stat">
+                <div class="num">~69ms</div>
+                <div class="lbl">Per Frame</div>
+            </div>
+            <div class="mini-stat">
+                <div class="num">RTX</div>
+                <div class="lbl">GPU Ready</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+        <div class="login-box">
+            <div class="top-tag">Secure Access</div>
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Sign in to your SmartPark Pro account</p>
+
+            {% if error %}
+            <div class="error-msg">
+                ⚠ Incorrect email or password. Please try again.
+            </div>
+            {% endif %}
+
+            {% if msg %}
+            <div class="error-msg" style="color: var(--green); border-color: rgba(0,230,118,0.3); background: rgba(0,230,118,0.08);">
+                ✓ {{ msg }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/log">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <div class="input-wrap">
+                        <span class="icon">📧</span>
+                        <input type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-wrap">
+                        <span class="icon">🔒</span>
+                        <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Sign In →</button>
+            </form>
+
+            <div class="divider">or</div>
+
+            <div class="register-link">
+                Don't have an account? <a href="/register">Create one free</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

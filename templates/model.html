@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Model — SmartPark Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #080c14;
+            --surface:   #0d1321;
+            --surface2:  #111827;
+            --border:    rgba(255,255,255,0.07);
+            --cyan:      #00e5ff;
+            --cyan-dim:  rgba(0,229,255,0.10);
+            --cyan-glow: rgba(0,229,255,0.30);
+            --text:      #e8eaf0;
+            --muted:     #6b7280;
+            --danger:    #ff4d6d;
+            --green:     #00e676;
+            --green-dim: rgba(0,230,118,0.10);
+            --orange:    #ff9800;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* grid bg */
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none; z-index: 0;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: sticky; top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(8,12,20,0.90);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--cyan);
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--text); }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-right a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-right a:hover { color: var(--text); }
+
+        .status-dot {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.9rem;
+            border-radius: 50px;
+        }
+
+        .status-dot .dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* ── MAIN LAYOUT ── */
+        .main {
+            position: relative; z-index: 1;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 0;
+            min-height: calc(100vh - 61px);
+        }
+
+        /* ── LEFT SIDEBAR ── */
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.8rem 1.8rem 1.2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-header .tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 0.3rem;
+        }
+
+        .sidebar-body { padding: 1.8rem; flex: 1; }
+
+        /* upload zone */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 14px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .upload-zone:hover, .upload-zone.drag-over {
+            border-color: rgba(0,229,255,0.5);
+            background: var(--cyan-dim);
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute; inset: 0;
+            opacity: 0; cursor: pointer;
+            width: 100%; height: 100%;
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .upload-zone h4 {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .upload-zone p {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .file-selected {
+            display: none;
+            align-items: center;
+            gap: 0.8rem;
+            background: var(--green-dim);
+            border: 1px solid rgba(0,230,118,0.3);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            margin-top: 0.8rem;
+            font-size: 0.82rem;
+            color: var(--green);
+        }
+
+        .file-selected.show { display: flex; }
+
+        /* form fields */
+        .form-group { margin-bottom: 1.3rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group select {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.92rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+        }
+
+        .form-group select:focus { border-color: rgba(0,229,255,0.5); }
+
+        /* config options */
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.3rem;
+        }
+
+        .config-item {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.8rem;
+        }
+
+        .config-item label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .config-item input[type="range"] {
+            width: 100%;
+            accent-color: var(--cyan);
+        }
+
+        .config-item .val {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-top: 0.2rem;
+        }
+
+        /* submit btn */
+        .btn-run {
+            width: 100%;
+            background: var(--cyan);
+            color: var(--bg);
+            border: none;
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 24px var(--cyan-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-run:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+            box-shadow: 0 0 40px var(--cyan-glow);
+        }
+
+        .btn-run:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-home {
+            width: 100%;
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.8rem;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 0.8rem;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .btn-home:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+        /* ── RIGHT CONTENT ── */
+        .content {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .content-header {
+            padding: 1.8rem 2rem 1.2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-header h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .content-header p { font-size: 0.82rem; color: var(--muted); }
+
+        /* stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-card {
+            background: var(--bg);
+            padding: 1.5rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+        }
+
+        .stat-card.total::before  { background: var(--cyan); }
+        .stat-card.occupied::before { background: var(--danger); }
+        .stat-card.available::before { background: var(--green); }
+
+        .stat-card .label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .number {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-card.total .number    { color: var(--cyan); }
+        .stat-card.occupied .number { color: var(--danger); }
+        .stat-card.available .number { color: var(--green); }
+
+        .stat-card .sub {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 0.3rem;
+        }
+
+        /* idle / running state */
+        .state-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 2rem;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        .state-panel .state-icon {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .state-panel h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .state-panel p { color: var(--muted); font-size: 0.9rem; max-width: 380px; }
+
+        /* slot grid */
+        .slot-section {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .slot-section-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+        .slot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+            gap: 6px;
+        }
+
+        .slot {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border: 1px solid;
+            transition: all 0.3s;
+            cursor: default;
+        }
+
+        .slot.empty {
+            background: var(--green-dim);
+            border-color: rgba(0,230,118,0.3);
+            color: var(--green);
+        }
+
+        .slot.occupied {
+            background: rgba(255,77,109,0.12);
+            border-color: rgba(255,77,109,0.35);
+            color: var(--danger);
+        }
+
+        .slot.unknown {
+            background: var(--surface);
+            border-color: var(--border);
+            color: var(--muted);
+        }
+
+        /* running log */
+        .log-section {
+            padding: 1.2rem 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .log-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.8rem;
+        }
+
+        .log-entries {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .log-entry .time {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.7rem;
+            color: var(--cyan);
+            opacity: 0.7;
+            min-width: 60px;
+        }
+
+        /* loading animation */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            width: 48px; height: 48px;
+            border: 3px solid var(--border);
+            border-top-color: var(--cyan);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .main { grid-template-columns: 1fr; }
+            .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <a href="/" class="logo">SmartPark<span>Pro</span></a>
+        <div class="nav-right">
+            <div class="status-dot">
+                <div class="dot"></div>
+                CUDA Active
+            </div>
+            <a href="/about">About</a>
+            <a href="/">Home</a>
+        </div>
+    </nav>
+
+    <!-- MAIN -->
+    <div class="main">
+
+        <!-- ── SIDEBAR ── -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="tag">Detection Console</div>
+                <h2>Run Parking Analysis</h2>
+                <p>Upload a video and select a carpark layout to begin.</p>
+            </div>
+
+            <div class="sidebar-body">
+
+                <!-- Upload Zone -->
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" id="videoUpload" name="video_file" accept="video/*">
+                    <div class="upload-icon">🎬</div>
+                    <h4>Drop video here</h4>
+                    <p>or click to browse — MP4, AVI, MOV</p>
+                </div>
+
+                <div class="file-selected" id="fileSelected">
+                    <span>✓</span>
+                    <span id="fileName">video.mp4</span>
+                </div>
+
+                <!-- Carpark Select -->
+                <div class="form-group">
+                    <label>Carpark Layout</label>
+                    <select id="polygonSelect" name="polygon_option">
+                        <option value="carpark_1">🅿 Carpark 1 — Diagonal Slots (35)</option>
+                        <option value="carpark_2">🅿 Carpark 2 — Overhead Slots (70)</option>
+                        <option value="carpark_3">🅿 Carpark 3 — Custom</option>
+                    </select>
+                </div>
+
+                <!-- Config sliders -->
+                <div class="config-grid">
+                    <div class="config-item">
+                        <label>Confidence</label>
+                        <input type="range" min="0.1" max="0.9" step="0.05" value="0.4" id="confSlider">
+                        <div class="val" id="confVal">0.40</div>
+                    </div>
+                    <div class="config-item">
+                        <label>IOU Threshold</label>
+                        <input type="range" min="0.1" max="0.9" step="0.05" value="0.4" id="iouSlider">
+                        <div class="val" id="iouVal">0.40</div>
+                    </div>
+                </div>
+
+                <!-- Run button -->
+                <button class="btn-run" id="runBtn" onclick="startDetection()">
+                    ▶ Start Detection
+                </button>
+
+                <a href="/" class="btn-home">← Back to Home</a>
+
+            </div>
+        </aside>
+
+        <!-- ── RIGHT CONTENT ── -->
+        <div class="content">
+
+            <!-- Header -->
+            <div class="content-header">
+                <div>
+                    <h3>Live Occupancy Dashboard</h3>
+                    <p id="statusText">Waiting for video upload...</p>
+                </div>
+                <div class="status-dot" id="liveStatus">
+                    <div class="dot" style="background:var(--muted); box-shadow:none;"></div>
+                    Idle
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card total">
+                    <div class="label">Total Spaces</div>
+                    <div class="number" id="totalCount">—</div>
+                    <div class="sub">Defined slots</div>
+                </div>
+                <div class="stat-card occupied">
+                    <div class="label">Occupied</div>
+                    <div class="number" id="occupiedCount">—</div>
+                    <div class="sub">Vehicles detected</div>
+                </div>
+                <div class="stat-card available">
+                    <div class="label">Available</div>
+                    <div class="number" id="availableCount">—</div>
+                    <div class="sub">Free right now</div>
+                </div>
+            </div>
+
+            <!-- Idle / Running state -->
+            <div class="state-panel" id="statePanel">
+                <div class="state-icon">🅿️</div>
+                <h3>Ready to Analyse</h3>
+                <p>Upload a parking lot video and click <strong>Start Detection</strong> to begin real-time slot occupancy analysis.</p>
+            </div>
+
+            <!-- Slot visual grid (shown after run) -->
+            <div class="slot-section" id="slotSection" style="display:none;">
+                <div class="slot-section-title">Slot Status Overview</div>
+                <div class="slot-grid" id="slotGrid"></div>
+            </div>
+
+            <!-- Activity log -->
+            <div class="log-section" id="logSection" style="display:none;">
+                <div class="log-title">Activity Log</div>
+                <div class="log-entries" id="logEntries"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ── Slider labels ──────────────────────────────────────────────────
+        document.getElementById('confSlider').addEventListener('input', function() {
+            document.getElementById('confVal').textContent = parseFloat(this.value).toFixed(2);
+        });
+        document.getElementById('iouSlider').addEventListener('input', function() {
+            document.getElementById('iouVal').textContent = parseFloat(this.value).toFixed(2);
+        });
+
+        // ── File selection display ──────────────────────────────────────────
+        document.getElementById('videoUpload').addEventListener('change', function() {
+            if (this.files.length) {
+                document.getElementById('fileName').textContent = this.files[0].name;
+                document.getElementById('fileSelected').classList.add('show');
+            }
+        });
+
+        // ── Drag & drop ────────────────────────────────────────────────────
+        const zone = document.getElementById('uploadZone');
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+        zone.addEventListener('drop', e => {
+            e.preventDefault();
+            zone.classList.remove('drag-over');
+            const f = e.dataTransfer.files[0];
+            if (f) {
+                document.getElementById('videoUpload').files = e.dataTransfer.files;
+                document.getElementById('fileName').textContent = f.name;
+                document.getElementById('fileSelected').classList.add('show');
+            }
+        });
+
+        // ── Logging helper ─────────────────────────────────────────────────
+        function addLog(msg, type = 'info') {
+            const log = document.getElementById('logEntries');
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const colors = { info: 'var(--muted)', success: 'var(--green)', error: 'var(--danger)', warn: 'var(--orange)' };
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="time">${time}</span><span style="color:${colors[type]}">${msg}</span>`;
+            log.prepend(entry);
+        }
+
+        // ── Build slot grid ────────────────────────────────────────────────
+        function buildSlotGrid(total, occupied) {
+            const grid = document.getElementById('slotGrid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= total; i++) {
+                const div = document.createElement('div');
+                div.className = `slot ${i <= occupied ? 'occupied' : 'empty'}`;
+                div.textContent = `S${i}`;
+                div.title = `Slot ${i}: ${i <= occupied ? 'Occupied' : 'Available'}`;
+                grid.appendChild(div);
+            }
+        }
+
+        // ── Main detection function ────────────────────────────────────────
+        async function startDetection() {
+            const videoInput = document.getElementById('videoUpload');
+            const polygonSelect = document.getElementById('polygonSelect');
+            const runBtn = document.getElementById('runBtn');
+
+            if (!videoInput.files.length) {
+                alert('Please upload a video file first.');
+                return;
+            }
+
+            // UI: running state
+            runBtn.disabled = true;
+            runBtn.innerHTML = '<div class="spinner" style="width:20px;height:20px;border-width:2px;margin:0;"></div> Processing...';
+
+            document.getElementById('statusText').textContent = 'Detection running on GPU...';
+            document.getElementById('liveStatus').innerHTML = '<div class="dot"></div> Running';
+            document.getElementById('liveStatus').style.color = 'var(--cyan)';
+
+            document.getElementById('statePanel').innerHTML = `
+                <div class="spinner"></div>
+                <h3>Processing Video</h3>
+                <p>YOLOv8 is detecting vehicles on your NVIDIA GPU. The OpenCV window will open on the server machine.</p>
+            `;
+
+            document.getElementById('slotSection').style.display = 'none';
+            document.getElementById('logSection').style.display = 'block';
+
+            addLog('Starting detection pipeline...', 'info');
+            addLog(`Carpark: ${polygonSelect.value}`, 'info');
+            addLog(`Video: ${videoInput.files[0].name}`, 'info');
+            addLog('Sending to Flask server...', 'warn');
+
+            const formData = new FormData();
+            formData.append('video_file', videoInput.files[0]);
+            formData.append('polygon_option', polygonSelect.value);
+
+            try {
+                const res = await fetch('/predict', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (data.error) {
+                    addLog(`Error: ${data.error}`, 'error');
+                    document.getElementById('statePanel').innerHTML = `
+                        <div class="state-icon">⚠️</div>
+                        <h3>Detection Error</h3>
+                        <p>${data.error}</p>
+                    `;
+                } else {
+                    // Success — update stats
+                    const total     = data.total_slots    || 35;
+                    const occupied  = data.occupied_slots || 0;
+                    const available = data.empty_slots    || total;
+
+                    document.getElementById('totalCount').textContent    = total;
+                    document.getElementById('occupiedCount').textContent  = occupied;
+                    document.getElementById('availableCount').textContent = available;
+
+                    // Build slot grid
+                    buildSlotGrid(total, occupied);
+                    document.getElementById('slotSection').style.display = 'block';
+
+                    document.getElementById('statePanel').innerHTML = `
+                        <div class="state-icon">✅</div>
+                        <h3>Detection Complete</h3>
+                        <p>${occupied} slots occupied · ${available} slots available out of ${total} total.</p>
+                    `;
+
+                    addLog(`Detection complete`, 'success');
+                    addLog(`Total: ${total} | Occupied: ${occupied} | Available: ${available}`, 'success');
+
+                    document.getElementById('liveStatus').innerHTML = '<div class="dot" style="background:var(--green);box-shadow:0 0 8px var(--green);"></div> Done';
+                    document.getElementById('statusText').textContent = 'Analysis complete — results shown below.';
+                }
+
+            } catch (err) {
+                addLog(`Connection error: ${err.message}`, 'error');
+                document.getElementById('statePanel').innerHTML = `
+                    <div class="state-icon">❌</div>
+                    <h3>Connection Failed</h3>
+                    <p>Could not reach the Flask server. Make sure it is running on port 5000.</p>
+                `;
+                document.getElementById('liveStatus').innerHTML = '<div class="dot" style="background:var(--danger);box-shadow:none;animation:none;"></div> Error';
+            }
+
+            // Re-enable button
+            runBtn.disabled = false;
+            runBtn.innerHTML = '▶ Run Again';
+        }
+    </script>
+</body>
+</html>

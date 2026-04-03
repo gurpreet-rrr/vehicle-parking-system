@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — SmartPark Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #080c14;
+            --surface:   #0d1321;
+            --border:    rgba(255,255,255,0.07);
+            --cyan:      #00e5ff;
+            --cyan-dim:  rgba(0,229,255,0.10);
+            --cyan-glow: rgba(0,229,255,0.30);
+            --text:      #e8eaf0;
+            --muted:     #6b7280;
+            --danger:    #ff4d6d;
+            --green:     #00e676;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* ── LEFT PANEL ── */
+        .left-panel {
+            position: relative;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3rem;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            top: -80px; right: -80px;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(0,229,255,0.10), transparent 70%);
+            pointer-events: none;
+        }
+
+        .left-logo {
+            position: relative; z-index: 1;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--cyan);
+            text-decoration: none;
+        }
+
+        .left-logo span { color: var(--text); }
+
+        .left-content { position: relative; z-index: 1; }
+
+        .left-content h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+
+        .left-content h2 span { color: var(--cyan); }
+
+        .left-content p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            max-width: 360px;
+            margin-bottom: 2.5rem;
+        }
+
+        /* step list */
+        .step-list { display: flex; flex-direction: column; gap: 1.2rem; }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .step-num {
+            width: 28px; height: 28px;
+            background: var(--cyan-dim);
+            border: 1px solid rgba(0,229,255,0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--cyan);
+            flex-shrink: 0;
+        }
+
+        .step-text h5 {
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .step-text p {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin: 0;
+            max-width: 100%;
+        }
+
+        .bottom-note {
+            position: relative; z-index: 1;
+            background: var(--cyan-dim);
+            border: 1px solid rgba(0,229,255,0.2);
+            border-radius: 12px;
+            padding: 1.2rem;
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .bottom-note strong { color: var(--cyan); }
+
+        /* ── RIGHT PANEL ── */
+        .right-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 2rem;
+        }
+
+        .register-box {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .top-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 1.5rem;
+        }
+
+        .top-tag::before {
+            content: '';
+            width: 20px; height: 1px;
+            background: var(--cyan);
+        }
+
+        .register-box h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .register-box .subtitle {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        /* alert */
+        .alert {
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-error {
+            background: rgba(255,77,109,0.1);
+            border: 1px solid rgba(255,77,109,0.3);
+            color: var(--danger);
+        }
+
+        .alert-success {
+            background: rgba(0,230,118,0.08);
+            border: 1px solid rgba(0,230,118,0.3);
+            color: var(--green);
+        }
+
+        /* form */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group { margin-bottom: 1.2rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .input-wrap { position: relative; }
+
+        .input-wrap .icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .form-group input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.9rem 1rem 0.9rem 2.8rem;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: rgba(0,229,255,0.5);
+            background: rgba(0,229,255,0.04);
+        }
+
+        .form-group input::placeholder { color: var(--muted); font-size: 0.9rem; }
+
+        /* password strength */
+        .strength-bar {
+            display: flex;
+            gap: 4px;
+            margin-top: 0.5rem;
+        }
+
+        .strength-bar span {
+            flex: 1;
+            height: 3px;
+            background: var(--border);
+            border-radius: 2px;
+            transition: background 0.3s;
+        }
+
+        .strength-label {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-top: 0.3rem;
+        }
+
+        /* terms */
+        .terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 1.3rem;
+            line-height: 1.5;
+        }
+
+        .terms input[type="checkbox"] {
+            width: 16px; height: 16px;
+            accent-color: var(--cyan);
+            flex-shrink: 0;
+            margin-top: 2px;
+            cursor: pointer;
+        }
+
+        .terms a { color: var(--cyan); text-decoration: none; }
+
+        /* submit */
+        .btn-submit {
+            width: 100%;
+            background: var(--cyan);
+            color: var(--bg);
+            border: none;
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 24px var(--cyan-glow);
+        }
+
+        .btn-submit:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+            box-shadow: 0 0 40px var(--cyan-glow);
+        }
+
+        .login-link {
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-top: 1.5rem;
+        }
+
+        .login-link a {
+            color: var(--cyan);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover { opacity: 0.75; }
+
+        @media (max-width: 768px) {
+            body { grid-template-columns: 1fr; }
+            .left-panel { display: none; }
+            .right-panel { padding: 2rem 1.5rem; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+        <a href="/" class="left-logo">SmartPark<span>Pro</span></a>
+
+        <div class="left-content">
+            <h2>Join the<br><span>Smart</span> Revolution.</h2>
+            <p>Create your account and get instant access to AI-powered parking management. Setup takes under a minute.</p>
+
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">01</div>
+                    <div class="step-text">
+                        <h5>Create Your Account</h5>
+                        <p>Register with your name, email and a secure password.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">02</div>
+                    <div class="step-text">
+                        <h5>Upload Your Video</h5>
+                        <p>Select any parking lot video and your carpark layout.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">03</div>
+                    <div class="step-text">
+                        <h5>Get Live Results</h5>
+                        <p>Watch slot occupancy update in real time with RED/GREEN indicators.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-note">
+            <strong>🔒 Your data is safe.</strong> Accounts are stored securely. No payment required to get started.
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+        <div class="register-box">
+            <div class="top-tag">New Account</div>
+            <h1>Create Account</h1>
+            <p class="subtitle">Start monitoring parking slots with AI today</p>
+
+            {% if msg %}
+            <div class="alert {% if 'successfully' in msg %}alert-success{% else %}alert-error{% endif %}">
+                {% if 'successfully' in msg %}✓{% else %}⚠{% endif %} {{ msg }}
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="alert alert-error">
+                ⚠ An account with this email already exists.
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/reg">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <div class="input-wrap">
+                        <span class="icon">👤</span>
+                        <input type="text" name="name" placeholder="Gurpreet Singh" required autocomplete="name">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <div class="input-wrap">
+                        <span class="icon">📧</span>
+                        <input type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-wrap">
+                        <span class="icon">🔒</span>
+                        <input type="password" name="password" id="passwordInput" placeholder="Min. 8 characters" required autocomplete="new-password">
+                    </div>
+                    <div class="strength-bar">
+                        <span id="s1"></span>
+                        <span id="s2"></span>
+                        <span id="s3"></span>
+                        <span id="s4"></span>
+                    </div>
+                    <div class="strength-label" id="strengthLabel">Enter a password</div>
+                </div>
+
+                <div class="terms">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+                </div>
+
+                <button type="submit" class="btn-submit">Create Account →</button>
+            </form>
+
+            <div class="login-link">
+                Already have an account? <a href="/login">Sign in</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password strength indicator
+        const pwd = document.getElementById('passwordInput');
+        const bars = [document.getElementById('s1'), document.getElementById('s2'),
+                      document.getElementById('s3'), document.getElementById('s4')];
+        const label = document.getElementById('strengthLabel');
+        const colors = ['#ff4d6d', '#ff9800', '#ffeb3b', '#00e676'];
+        const labels = ['Too weak', 'Weak', 'Good', 'Strong'];
+
+        pwd.addEventListener('input', () => {
+            const v = pwd.value;
+            let score = 0;
+            if (v.length >= 8) score++;
+            if (/[A-Z]/.test(v)) score++;
+            if (/[0-9]/.test(v)) score++;
+            if (/[^A-Za-z0-9]/.test(v)) score++;
+
+            bars.forEach((b, i) => {
+                b.style.background = i < score ? colors[score - 1] : 'var(--border)';
+            });
+            label.textContent = v.length === 0 ? 'Enter a password' : labels[score - 1] || 'Too weak';
+            label.style.color = v.length === 0 ? 'var(--muted)' : colors[score - 1];
+        });
+    </script>
+</body>
+</html>

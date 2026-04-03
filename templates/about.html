@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About — SmartPark Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #080c14;
+            --surface:   #0d1321;
+            --surface2:  #111827;
+            --border:    rgba(255,255,255,0.07);
+            --cyan:      #00e5ff;
+            --cyan-dim:  rgba(0,229,255,0.10);
+            --cyan-glow: rgba(0,229,255,0.30);
+            --text:      #e8eaf0;
+            --muted:     #6b7280;
+            --danger:    #ff4d6d;
+            --green:     #00e676;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none; z-index: 0;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: sticky; top: 0; z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            background: rgba(8,12,20,0.90);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--cyan);
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--text); }
+
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: var(--text); }
+
+        .nav-cta {
+            background: var(--cyan) !important;
+            color: var(--bg) !important;
+            padding: 0.5rem 1.3rem;
+            border-radius: 6px;
+            font-weight: 600 !important;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative; z-index: 1;
+            padding: 7rem 5% 5rem;
+            text-align: center;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--cyan-dim);
+            border: 1px solid rgba(0,229,255,0.25);
+            color: var(--cyan);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            margin-bottom: 2rem;
+            animation: fadeDown 0.5s ease both;
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 1.05;
+            margin-bottom: 1.2rem;
+            animation: fadeDown 0.5s 0.1s ease both;
+        }
+
+        .hero h1 span { color: var(--cyan); }
+
+        .hero p {
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.8;
+            animation: fadeDown 0.5s 0.2s ease both;
+        }
+
+        /* ── MISSION ── */
+        .mission {
+            position: relative; z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            margin: 0 5% 5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .mission-text {
+            padding: 3rem;
+            border-right: 1px solid var(--border);
+        }
+
+        .mission-text .tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 1rem;
+        }
+
+        .mission-text h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .mission-text p {
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .mission-stats {
+            padding: 3rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-content: center;
+        }
+
+        .m-stat .num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--cyan);
+            line-height: 1;
+            margin-bottom: 0.3rem;
+        }
+
+        .m-stat .lbl {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        /* ── TECH STACK ── */
+        .section {
+            position: relative; z-index: 1;
+            padding: 4rem 5%;
+        }
+
+        .section-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 0.8rem;
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 0.8rem;
+        }
+
+        .section-sub {
+            color: var(--muted);
+            font-size: 0.95rem;
+            max-width: 500px;
+            margin-bottom: 2.5rem;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .tech-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            transition: border-color 0.3s, transform 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 2px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tech-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-3px); }
+        .tech-card:hover::after { opacity: 1; background: var(--cyan); }
+
+        .tech-icon {
+            font-size: 2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .tech-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .tech-desc {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .tech-badge {
+            display: inline-block;
+            margin-top: 0.6rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            background: var(--cyan-dim);
+            color: var(--cyan);
+            border: 1px solid rgba(0,229,255,0.2);
+        }
+
+        /* ── HOW WE BUILT IT ── */
+        .build-section {
+            position: relative; z-index: 1;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 4rem 5%;
+        }
+
+        .build-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .pipeline {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .pipe-step {
+            display: flex;
+            gap: 1.2rem;
+            align-items: flex-start;
+            padding: 1.2rem 0;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .pipe-step:last-child { border-bottom: none; }
+
+        .pipe-dot {
+            width: 36px; height: 36px;
+            background: var(--cyan-dim);
+            border: 1px solid rgba(0,229,255,0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .pipe-info h4 {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .pipe-info p {
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .build-right h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
+        }
+
+        .build-right p {
+            font-size: 0.92rem;
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 1.2rem;
+        }
+
+        .highlight-box {
+            background: var(--cyan-dim);
+            border: 1px solid rgba(0,229,255,0.2);
+            border-radius: 12px;
+            padding: 1.2rem;
+            font-size: 0.85rem;
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        .highlight-box strong { color: var(--cyan); }
+
+        /* ── TEAM / FOOTER ── */
+        .cta-section {
+            position: relative; z-index: 1;
+            padding: 5rem 5%;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
+        }
+
+        .cta-section p {
+            color: var(--muted);
+            max-width: 480px;
+            margin: 0 auto 2rem;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--cyan);
+            color: var(--bg);
+            padding: 0.85rem 2.2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 30px var(--cyan-glow);
+        }
+
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px var(--cyan-glow); }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            padding: 0.85rem 2.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            transition: border-color 0.2s;
+        }
+
+        .btn-outline:hover { border-color: rgba(255,255,255,0.25); }
+
+        footer {
+            position: relative; z-index: 1;
+            border-top: 1px solid var(--border);
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        footer p { font-size: 0.82rem; color: var(--muted); }
+
+        .footer-links { display: flex; gap: 1.5rem; }
+
+        .footer-links a {
+            font-size: 0.82rem;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover { color: var(--cyan); }
+
+        /* animations */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mission { grid-template-columns: 1fr; margin: 0 0 3rem; border-radius: 0; }
+            .mission-text { border-right: none; border-bottom: 1px solid var(--border); }
+            .mission-stats { grid-template-columns: 1fr 1fr; }
+            .build-grid { grid-template-columns: 1fr; }
+            footer { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <a href="/" class="logo">SmartPark<span>Pro</span></a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/login">Login</a>
+            <a href="/login" class="nav-cta">Launch App</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-tag">About the Project</div>
+        <h1>Built to Make<br><span>Parking Smarter</span></h1>
+        <p>SmartPark Pro is an AI-powered parking management system that uses YOLOv8, SORT tracking, and CUDA acceleration to detect and monitor vehicle occupancy in real time.</p>
+    </section>
+
+    <!-- MISSION -->
+    <div class="mission">
+        <div class="mission-text">
+            <div class="tag">Our Mission</div>
+            <h2>Revolutionizing Parking with Computer Vision</h2>
+            <p>Traditional parking systems rely on hardware sensors — expensive, inflexible, and hard to maintain. We replace all of that with a single camera and AI.</p>
+            <p>By combining state-of-the-art object detection with intelligent slot mapping, SmartPark Pro delivers accurate, real-time occupancy data across any parking environment — diagonal slots, overhead bays, irregular shapes — all without physical sensors.</p>
+            <p>The result is a smarter, cheaper, and more scalable solution for parking management.</p>
+        </div>
+        <div class="mission-stats">
+            <div class="m-stat">
+                <div class="num">98%</div>
+                <div class="lbl">Detection accuracy on test videos</div>
+            </div>
+            <div class="m-stat">
+                <div class="num">~69ms</div>
+                <div class="lbl">Inference time per frame on RTX 3050</div>
+            </div>
+            <div class="m-stat">
+                <div class="num">2</div>
+                <div class="lbl">Carparks supported with custom layouts</div>
+            </div>
+            <div class="m-stat">
+                <div class="num">4K</div>
+                <div class="lbl">Maximum supported video resolution</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TECH STACK -->
+    <section class="section">
+        <div class="section-tag">Technology</div>
+        <h2 class="section-title">What Powers SmartPark Pro</h2>
+        <p class="section-sub">Every component carefully chosen for accuracy, speed, and real-world reliability.</p>
+
+        <div class="tech-grid">
+            <div class="tech-card">
+                <div class="tech-icon">🎯</div>
+                <div class="tech-name">YOLOv8 (Ultralytics)</div>
+                <div class="tech-desc">State-of-the-art real-time object detection. Trained on VisDrone dataset for overhead vehicle detection.</div>
+                <div class="tech-badge">Detection</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🔗</div>
+                <div class="tech-name">SORT Tracker</div>
+                <div class="tech-desc">Kalman filter-based multi-object tracking assigns stable IDs to vehicles across frames, eliminating flicker.</div>
+                <div class="tech-badge">Tracking</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">⚡</div>
+                <div class="tech-name">CUDA / PyTorch</div>
+                <div class="tech-desc">GPU-accelerated inference on NVIDIA RTX 3050. CUDA 11.8 with PyTorch 2.5.1 for fast processing.</div>
+                <div class="tech-badge">GPU</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🐍</div>
+                <div class="tech-name">Flask Backend</div>
+                <div class="tech-desc">Lightweight Python web server handling video uploads, detection requests, and user authentication.</div>
+                <div class="tech-badge">Backend</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">👁️</div>
+                <div class="tech-name">OpenCV</div>
+                <div class="tech-desc">Frame processing, polygon mask rendering, bounding box drawing, and video capture at full resolution.</div>
+                <div class="tech-badge">Vision</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🔥</div>
+                <div class="tech-name">Firebase (Planned)</div>
+                <div class="tech-desc">Realtime Database for live slot data sync. Android app reads occupancy updates without polling.</div>
+                <div class="tech-badge">Cloud</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">📱</div>
+                <div class="tech-name">Android (Kotlin)</div>
+                <div class="tech-desc">Native Kotlin app in development. Will display live parking availability synced from Firebase Realtime DB.</div>
+                <div class="tech-badge">Mobile</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🗺️</div>
+                <div class="tech-name">Mask Overlap Detection</div>
+                <div class="tech-desc">Pixel-level polygon intersection for accurate slot occupancy — works for any slot shape or angle.</div>
+                <div class="tech-badge">Algorithm</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW WE BUILT IT -->
+    <section class="build-section">
+        <div class="build-grid">
+            <div class="pipeline">
+                <div class="section-tag" style="margin-bottom:1rem;">Detection Pipeline</div>
+                <div class="pipe-step">
+                    <div class="pipe-dot">🎬</div>
+                    <div class="pipe-info">
+                        <h4>Video Input</h4>
+                        <p>MP4/AVI video uploaded via Flask. Frames read one by one using OpenCV VideoCapture.</p>
+                    </div>
+                </div>
+                <div class="pipe-step">
+                    <div class="pipe-dot">🔍</div>
+                    <div class="pipe-info">
+                        <h4>YOLO Inference</h4>
+                        <p>YOLOv8 runs on CUDA GPU, detecting cars, vans, and trucks with confidence ≥ 0.4.</p>
+                    </div>
+                </div>
+                <div class="pipe-step">
+                    <div class="pipe-dot">🔗</div>
+                    <div class="pipe-info">
+                        <h4>SORT Tracking</h4>
+                        <p>Detections fed into SORT. Kalman filter predicts positions and assigns persistent IDs.</p>
+                    </div>
+                </div>
+                <div class="pipe-step">
+                    <div class="pipe-dot">🗺️</div>
+                    <div class="pipe-info">
+                        <h4>Slot Matching</h4>
+                        <p>Each track compared to slot polygons using pixel mask overlap. 25% overlap = occupied.</p>
+                    </div>
+                </div>
+                <div class="pipe-step">
+                    <div class="pipe-dot">📊</div>
+                    <div class="pipe-info">
+                        <h4>Stability Filter</h4>
+                        <p>Dual counter system — 3 frames to confirm RED, 5 frames to confirm GREEN. Eliminates flicker.</p>
+                    </div>
+                </div>
+                <div class="pipe-step">
+                    <div class="pipe-dot">📺</div>
+                    <div class="pipe-info">
+                        <h4>Live Display</h4>
+                        <p>Annotated frame shown in OpenCV window. Results pushed to Firebase for Android app.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="build-right">
+                <h3>Engineering Decisions That Matter</h3>
+                <p>Every choice in this system was made deliberately — not just to make it work, but to make it reliable in real-world conditions where lighting changes, cameras move, and vehicles partially overlap slot boundaries.</p>
+                <p>The hardest problem was diagonal parking slots. Standard point-in-polygon tests fail because YOLO bounding boxes are axis-aligned rectangles — their centers land outside rotated polygons even when the car is clearly parked inside.</p>
+                <div class="highlight-box">
+                    <strong>Solution:</strong> Instead of checking if a point is inside a polygon, we draw both the car bbox and the slot polygon as pixel masks and measure their actual overlap area. If <strong>overlap / min(slot_area, car_area) ≥ 25%</strong>, the slot is marked occupied. This works for any polygon angle, any resolution, and any vehicle size.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <h2>Ready to Try It?</h2>
+        <p>Log in and upload your first parking lot video. Detection starts immediately on your GPU.</p>
+        <div class="cta-buttons">
+            <a href="/login" class="btn-primary">Launch System →</a>
+            <a href="/" class="btn-outline">Back to Home</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2024 SmartPark Pro. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        </div>
+    </footer>
+
+</body>
+</html>

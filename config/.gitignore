@@ -1,0 +1,12 @@
+config/firebase_key.json
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+*.pt
+*.pth
+*.onnx
+build/
+dist/

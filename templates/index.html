@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark Pro — AI Parking Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #080c14;
+            --surface:   #0d1321;
+            --border:    rgba(255,255,255,0.07);
+            --cyan:      #00e5ff;
+            --cyan-dim:  rgba(0,229,255,0.12);
+            --cyan-glow: rgba(0,229,255,0.35);
+            --text:      #e8eaf0;
+            --muted:     #6b7280;
+            --danger:    #ff4d6d;
+            --green:     #00e676;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ── GRID BACKGROUND ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            background: rgba(8,12,20,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--cyan);
+            letter-spacing: -0.5px;
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--text); }
+
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: var(--text); }
+
+        .nav-cta {
+            background: var(--cyan) !important;
+            color: var(--bg) !important;
+            padding: 0.5rem 1.3rem;
+            border-radius: 6px;
+            font-weight: 600 !important;
+            transition: opacity 0.2s !important;
+        }
+
+        .nav-cta:hover { opacity: 0.85; }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 8rem 5% 5rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--cyan-dim);
+            border: 1px solid rgba(0,229,255,0.3);
+            color: var(--cyan);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            margin-bottom: 2rem;
+            animation: fadeDown 0.6s ease both;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            background: var(--cyan);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.4); }
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.8rem, 6vw, 5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -2px;
+            margin-bottom: 1.5rem;
+            animation: fadeDown 0.6s 0.1s ease both;
+        }
+
+        .hero h1 .highlight {
+            color: var(--cyan);
+            position: relative;
+        }
+
+        .hero p {
+            max-width: 560px;
+            font-size: 1.1rem;
+            color: var(--muted);
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+            animation: fadeDown 0.6s 0.2s ease both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeDown 0.6s 0.3s ease both;
+        }
+
+        .btn-primary {
+            background: var(--cyan);
+            color: var(--bg);
+            padding: 0.85rem 2.2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 30px var(--cyan-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 50px var(--cyan-glow);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            padding: 0.85rem 2.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .btn-outline:hover {
+            border-color: rgba(255,255,255,0.25);
+            color: #fff;
+        }
+
+        /* ── STATS BAR ── */
+        .stats-bar {
+            position: relative; z-index: 1;
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin: 0 5% 5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            animation: fadeUp 0.6s 0.5s ease both;
+        }
+
+        .stat {
+            flex: 1;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border-right: 1px solid var(--border);
+        }
+
+        .stat:last-child { border-right: none; }
+
+        .stat-number {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--cyan);
+            line-height: 1;
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-label {
+            font-size: 0.82rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ── FEATURES ── */
+        .section {
+            position: relative; z-index: 1;
+            padding: 5rem 5%;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.8rem, 3vw, 2.8rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
+            max-width: 520px;
+        }
+
+        .section-sub {
+            color: var(--muted);
+            max-width: 480px;
+            margin-bottom: 3rem;
+            font-size: 1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: border-color 0.3s, transform 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(0,229,255,0.3);
+            transform: translateY(-4px);
+        }
+
+        .feature-card:hover::before { opacity: 1; }
+
+        .feature-icon {
+            width: 48px; height: 48px;
+            background: var(--cyan-dim);
+            border: 1px solid rgba(0,229,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .feature-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+        }
+
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* ── HOW IT WORKS ── */
+        .how-section {
+            position: relative; z-index: 1;
+            padding: 5rem 5%;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .step-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--border);
+            line-height: 1;
+        }
+
+        .step h4 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .step p {
+            font-size: 0.88rem;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* ── CONTACT ── */
+        .contact-section {
+            position: relative; z-index: 1;
+            padding: 5rem 5%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: start;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .contact-info h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
+        }
+
+        .contact-info p { color: var(--muted); margin-bottom: 2rem; }
+
+        .contact-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .contact-detail span:first-child {
+            width: 36px; height: 36px;
+            background: var(--cyan-dim);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .contact-form {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+        }
+
+        .form-group { margin-bottom: 1.2rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: rgba(0,229,255,0.5);
+            background: rgba(0,229,255,0.04);
+        }
+
+        .form-group textarea { resize: vertical; min-height: 120px; }
+
+        .form-submit {
+            width: 100%;
+            background: var(--cyan);
+            color: var(--bg);
+            border: none;
+            padding: 1rem;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .form-submit:hover { opacity: 0.88; transform: translateY(-1px); }
+
+        /* ── FOOTER ── */
+        footer {
+            position: relative; z-index: 1;
+            border-top: 1px solid var(--border);
+            padding: 2.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        footer p { font-size: 0.85rem; color: var(--muted); }
+
+        .footer-links { display: flex; gap: 1.5rem; }
+
+        .footer-links a {
+            font-size: 0.85rem;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover { color: var(--cyan); }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .stats-bar { flex-direction: column; }
+            .stat { border-right: none; border-bottom: 1px solid var(--border); }
+            .contact-section { grid-template-columns: 1fr; }
+            footer { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <a href="#home" class="logo">SmartPark<span>Pro</span></a>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#how">How It Works</a>
+            <a href="#contact">Contact</a>
+            <a href="/about">About</a>
+            <a href="/login" class="nav-cta">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+        <div class="hero-badge">AI-Powered · Real-Time · GPU Accelerated</div>
+        <h1>Intelligent Parking<br><span class="highlight">Management System</span></h1>
+        <p>Real-time vehicle detection and parking slot monitoring powered by YOLOv8 and CUDA. Know exactly which slots are available — instantly.</p>
+        <div class="hero-buttons">
+            <a href="/login" class="btn-primary">Launch System →</a>
+            <a href="#how" class="btn-outline">See How It Works</a>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="stat-number" id="cnt-accuracy">98%</div>
+            <div class="stat-label">Detection Accuracy</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number">~69ms</div>
+            <div class="stat-label">Inference Speed</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number">CUDA</div>
+            <div class="stat-label">GPU Accelerated</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number">Real-Time</div>
+            <div class="stat-label">Live Monitoring</div>
+        </div>
+    </div>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+        <div class="section-label">Capabilities</div>
+        <h2 class="section-title">Built for Scale. Designed for Accuracy.</h2>
+        <p class="section-sub">Every component engineered to deliver reliable occupancy data across any parking environment.</p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>YOLOv8 Detection</h3>
+                <p>State-of-the-art object detection identifies cars, vans, and trucks with high confidence across varied lighting and angles.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔗</div>
+                <h3>SORT Tracking</h3>
+                <p>Kalman filter-based tracking assigns persistent IDs to vehicles, eliminating ghost detections and flickering results.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🗺️</div>
+                <h3>Polygon Slot Mapping</h3>
+                <p>Define parking slots as any polygon shape — diagonal, angled, or irregular — using pixel-level mask overlap detection.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>CUDA Acceleration</h3>
+                <p>Runs on your NVIDIA GPU for fast inference. RTX 3050 processes frames in under 70ms with full tracking enabled.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Live Occupancy Stats</h3>
+                <p>Total spaces, occupied and available counts updated every frame. Stability filters prevent false readings.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔥</div>
+                <h3>Firebase Integration</h3>
+                <p>Results pushed to Firebase Realtime Database. Android app reads live slot data without polling or refreshing.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-section" id="how">
+        <div style="max-width:1200px; margin:0 auto;">
+            <div class="section-label">Workflow</div>
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">01</div>
+                    <h4>Upload Video</h4>
+                    <p>Select your parking lot video and carpark layout from the model page.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">02</div>
+                    <h4>AI Detection</h4>
+                    <p>YOLOv8 runs on GPU, detecting every vehicle in each frame with high accuracy.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">03</div>
+                    <h4>Slot Matching</h4>
+                    <p>Each detected vehicle is matched to a parking slot using mask overlap geometry.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">04</div>
+                    <h4>Live Results</h4>
+                    <p>Occupied and available counts are shown in real time with RED/GREEN slot indicators.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" style="position:relative;z-index:1;">
+        <div class="contact-section">
+            <div class="contact-info">
+                <div class="section-label">Get In Touch</div>
+                <h2>Have Questions?<br>Let's Talk.</h2>
+                <p>Reach out for support, feedback, or partnership inquiries. We respond within 24 hours.</p>
+                <div class="contact-detail">
+                    <span>📧</span>
+                    <span>support@smartparkpro.com</span>
+                </div>
+                <div class="contact-detail">
+                    <span>📞</span>
+                    <span>+1 234 567 890</span>
+                </div>
+                <div class="contact-detail">
+                    <span>📍</span>
+                    <span>Punjab, India</span>
+                </div>
+            </div>
+
+            <div class="contact-form">
+                <form id="contactForm" action="/submit_contact" method="POST">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" name="name" placeholder="Gurpreet Singh" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea name="message" placeholder="Tell us what you need..." required></textarea>
+                    </div>
+                    <button type="submit" class="form-submit">Send Message →</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2024 SmartPark Pro. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="/about">About</a>
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </footer>
+
+    <script>
+        // Contact form AJAX
+        document.getElementById('contactForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('.form-submit');
+            btn.textContent = 'Sending...';
+            btn.disabled = true;
+            try {
+                const res = await fetch('/submit_contact', { method: 'POST', body: new FormData(this) });
+                if (res.ok) {
+                    btn.textContent = 'Message Sent ✓';
+                    btn.style.background = 'var(--green)';
+                    this.reset();
+                } else { throw new Error(); }
+            } catch {
+                btn.textContent = 'Failed. Try again.';
+                btn.style.background = 'var(--danger)';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

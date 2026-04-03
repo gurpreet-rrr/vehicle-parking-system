@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+*.pt
+config/firebase_key.json
+Media/
+save_image/
+
+.vscode/
